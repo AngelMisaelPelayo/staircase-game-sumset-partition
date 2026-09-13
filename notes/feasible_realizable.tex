@@ -1,0 +1,212 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{problem}{Problem}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\intv}[1]{[#1]}
+
+\title{Feasible and Realizable Sequences}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{problem}
+Let $n$ be a positive integer. A sequence of distinct positive integers $a_1, a_2, \dots, a_k$ is \emph{feasible} if
+\[
+\sum_{i=1}^{k} a_i = \frac{n(n+1)}{2}.
+\]
+The sequence is \emph{realizable} if there exists a partition $X_1, X_2, \dots, X_k$ of the set $\{1, 2, \dots, n\}$ such that
+\[
+\sum_{s \in X_i} s = a_i \quad \text{for all } i \in \{1, 2, \dots, k\}.
+\]
+Determine the largest positive integer $k$ for which every feasible sequence of $k$ terms is realizable.
+\end{problem}
+
+\bigskip
+
+\noindent\textbf{Answer.} $k = 4$.
+
+\bigskip
+
+\noindent
+Throughout, $\intv{n}=\{1,2,\dots,n\}$ and $T_n=\tfrac{n(n+1)}2$, so a feasible sequence is a sequence of distinct positive integers with sum $T_n$. We always list its terms in increasing order, $a_1<a_2<\dots<a_k$. For a finite set $X$ of integers, $\sigma(X)$ denotes the sum of its elements. The solution has two parts: first we prove that every feasible sequence with at most four terms is realizable (so, in particular, $k=4$ works, and $k=2$ and $k=3$ work as well); then, for every $k\ge5$, we exhibit a feasible sequence of $k$ terms which is not realizable.
+
+\section*{Part 1: every feasible sequence with at most four terms is realizable}
+
+\begin{theorem}\label{thm:main}
+Let $n\ge1$ and let $a_1<a_2<\dots<a_k$ be a feasible sequence with $k\le4$ terms. Then the sequence is realizable.
+\end{theorem}
+
+\begin{proof}
+We argue by strong induction on $n$: we fix $n$ and a feasible sequence $a_1<\dots<a_k$ with $k\le 4$, and we assume the theorem for all smaller values of $n$ (for every $k\le4$ at once). The argument is organized in five steps. Steps~0 and~5 construct the partition directly; Steps~1 and~4 construct it from the induction hypothesis applied to $n-1$ or $n-2$; Steps~2 and~3 narrow down the sequences not settled by Steps~0 and~1 to five explicit families. Since $n$ strictly decreases at each application of the induction hypothesis, this proves the theorem for all $n$.
+
+\medskip
+\noindent\textbf{Step 0 (singletons).}
+Suppose $k=1$, or $k\ge2$ and $a_{k-1}\le n$. If $k=1$, take $X_1=\intv{n}$. Otherwise put
+\[
+X_i=\{a_i\}\ (1\le i\le k-1),\qquad X_k=\intv{n}\setminus\{a_1,\dots,a_{k-1}\}.
+\]
+The singletons are well defined (the $a_i$ are distinct elements of $\intv n$) and
+\[
+\sigma(X_k)=T_n-(a_1+\dots+a_{k-1})=a_k>0 ,
+\]
+so $X_k\neq\emptyset$ and the partition realizes the sequence. \emph{From now on assume $k\ge2$ and $a_{k-1}\ge n+1$.} Then $a_k\ge n+2$, so
+\[
+T_n\;=\;\sum_i a_i\;\ge\;(n+1)+(n+2),
+\]
+which gives $n^2-3n-6\ge0$, hence $n\ge5$. In particular $n-2\ge3$, so the reductions below stay within positive ground sets.
+
+\medskip
+\noindent\textbf{Step 1 (peeling the element $n$).}
+Suppose some term $a_j\ge n+1$ satisfies $a_j-n\notin\{a_1,\dots,a_k\}$. Replace $a_j$ by $a_j-n$: the resulting numbers are $k$ distinct positive integers (distinct precisely because $a_j-n$ avoids the other terms) with sum $T_n-n=T_{n-1}$, i.e.\ a feasible sequence for $n-1$. By the induction hypothesis, $\intv{n-1}$ admits a partition realizing it; adding the element $n$ to the part of sum $a_j-n$ turns that part into one of sum $a_j$ and yields a partition of $\intv n$ realizing the original sequence.
+
+\emph{From now on assume that no such $j$ exists}, i.e.
+\[
+(\star)\qquad \text{for every $j$ with } a_j>n \text{ we have } a_j-n=a_i \text{ for some } i;
+\]
+note that then necessarily $a_i<a_j$.
+
+\medskip
+\noindent\textbf{Step 2 (the least term is small).}
+If $a_1>n$, then $(\star)$ applied to $j=1$ produces a term $a_i=a_1-n<a_1$, contradicting the minimality of $a_1$. Hence $a_1\le n$. For $k=2$ this is already a contradiction: Step~0 did not apply, so $a_1=a_{k-1}\ge n+1$. Therefore every two-term feasible sequence is settled by Steps~0--1, and we may assume $k\in\{3,4\}$.
+
+\medskip
+\noindent\textbf{Step 3 (classification of the surviving sequences).}
+Let $p=\#\{i:\ a_i>n\}$. By assumption $a_{k-1},a_k\ge n+1$, so $p\ge2$; by Step~2, $p\le k-1$. Using $(\star)$ and the distinctness of the terms we determine all possibilities. Write $a=a_1$.
+
+\emph{Case $k=3$, $p=2$.} Here $a_2,a_3>n\ge a_1$. The only term smaller than $a_2$ is $a_1$, so $(\star)$ for $j=2$ forces $a_2=n+a_1$. For $j=3$, $a_3-n\in\{a_1,a_2\}$; but $a_3-n=a_1$ would give $a_3=a_2$. Hence $a_3=n+a_2$ and
+\[
+\textbf{(A)}\qquad (a,\ n+a,\ 2n+a).
+\]
+
+\emph{Case $k=4$, $p=3$.} Here $a_2,a_3,a_4>n\ge a_1$. As above $a_2=n+a_1$; then $a_3-n\in\{a_1,a_2\}$ and $a_3-n=a_1$ would give $a_3=a_2$, so $a_3=n+a_2$; finally $a_4-n\in\{a_1,a_2,a_3\}$, and the first two options would give $a_4=a_2$ or $a_4=a_3$, so $a_4=n+a_3$:
+\[
+\textbf{(B)}\qquad (a,\ n+a,\ 2n+a,\ 3n+a).
+\]
+
+\emph{Case $k=4$, $p=2$.} Here $a_3,a_4>n\ge a_2>a_1$, and $(\star)$ gives $a_3-n\in\{a_1,a_2\}$, $a_4-n\in\{a_1,a_2,a_3\}$.
+If $a_3=n+a_1$: the option $a_4-n=a_1$ gives $a_4=a_3$, impossible, leaving
+\[
+\textbf{(C)}\ \ (a_1,\ a_2,\ n+a_1,\ n+a_2)
+\qquad\text{or}\qquad
+\textbf{(D)}\ \ (a_1,\ a_2,\ n+a_1,\ 2n+a_1).
+\]
+If $a_3=n+a_2$: the options $a_4-n=a_2$ and $a_4-n=a_1$ give $a_4=a_3$ and $a_4=n+a_1<a_3$ respectively, both impossible, leaving
+\[
+\textbf{(E)}\qquad (a_1,\ a_2,\ n+a_2,\ 2n+a_2).
+\]
+
+\medskip
+\noindent\textbf{Step 4 (peeling the elements $n$ and $n-1$ together).}
+We now settle families (A), (B), (E), and family (D) when $a_2\ge a_1+2$. In each case we remove $n$ and $n-1$ from the ground set and subtract $n$ and $n-1$ from two of the terms; the reduced sequence has sum $T_n-n-(n-1)=T_{n-2}$, and we check below that it consists of distinct positive integers, i.e.\ that it is a feasible sequence for $n-2$. By the induction hypothesis $\intv{n-2}$ admits a partition realizing the reduced sequence; adding the element $n-1$ to one part and the element $n$ to another (as indicated) then realizes the original sequence in $\intv{n}$.
+
+\begin{itemize}
+\item[(A)] Reduce $(a,\ n+a,\ 2n+a)$ to $(a,\ a+1,\ n+a)$: distinct since $0<a<a+1<n+a$. Add $n-1$ to the part of sum $a+1$ (giving $n+a=a_2$) and $n$ to the part of sum $n+a$ (giving $2n+a=a_3$).
+\item[(B)] Reduce $(a,\ n+a,\ 2n+a,\ 3n+a)$ to $(a,\ n+a,\ n+a+1,\ 2n+a)$: distinct. Add $n-1$ to the part of sum $n+a+1$ (giving $2n+a=a_3$) and $n$ to the part of sum $2n+a$ (giving $3n+a=a_4$).
+\item[(E)] Reduce $(a_1,\ a_2,\ n+a_2,\ 2n+a_2)$ to $(a_1,\ a_2,\ a_2+1,\ n+a_2)$: distinct since $a_1<a_2<a_2+1<n+a_2$. Add $n-1$ to the part of sum $a_2+1$ (giving $n+a_2=a_3$) and $n$ to the part of sum $n+a_2$ (giving $2n+a_2=a_4$).
+\item[(D), $a_2\ge a_1+2$] Reduce $(a_1,\ a_2,\ n+a_1,\ 2n+a_1)$ to $(a_1,\ a_1+1,\ a_2,\ n+a_1)$: distinct since $a_1<a_1+1<a_2$ (here $a_2\ge a_1+2$ is used) and $a_2\le n<n+a_1$. Add $n-1$ to the part of sum $a_1+1$ (giving $n+a_1=a_3$) and $n$ to the part of sum $n+a_1$ (giving $2n+a_1=a_4$).
+\end{itemize}
+
+\medskip
+\noindent\textbf{Step 5 (the two remaining families are finite).}
+It remains to treat family (C), and family (D) with $a_2=a_1+1$. Here the feasible condition pins down $n$.
+
+\emph{Family (C).} Summing, $2(a_1+a_2)+2n=T_n$, i.e.
+\[
+a_1+a_2=\frac{n(n-3)}{4}.
+\]
+Since $a_1<a_2\le n$ we get $n(n-3)/4\le (n-1)+n$, i.e.\ $n^2-11n+4\le0$, so $n\le10$. Moreover $4\mid n(n-3)$ forces $n\equiv0$ or $3\pmod 4$, so $n\in\{3,4,7,8\}$; for $n=3,4$ the required sum $a_1+a_2\le1$ is impossible. For $n=7$ we need $a_1+a_2=7$, and for $n=8$ we need $a_1+a_2=10$ with $a_2\le8$. This leaves exactly six sequences, each of which is realizable:
+\[
+\begin{array}{llll}
+n=7: & (1,6,8,13): & \{1\},\ \{6\},\ \{3,5\},\ \{2,4,7\}; \\[1pt]
+     & (2,5,9,12): & \{2\},\ \{5\},\ \{3,6\},\ \{1,4,7\}; \\[1pt]
+     & (3,4,10,11): & \{3\},\ \{4\},\ \{1,2,7\},\ \{5,6\}; \\[3pt]
+n=8: & (2,8,10,16): & \{2\},\ \{8\},\ \{3,7\},\ \{1,4,5,6\}; \\[1pt]
+     & (3,7,11,15): & \{3\},\ \{7\},\ \{5,6\},\ \{1,2,4,8\}; \\[1pt]
+     & (4,6,12,14): & \{4\},\ \{6\},\ \{5,7\},\ \{1,2,3,8\}.
+\end{array}
+\]
+
+\emph{Family (D) with $a_2=a_1+1$.} The sequence is $(a_1,\ a_1+1,\ n+a_1,\ 2n+a_1)$, and summing gives $4a_1+3n+1=T_n$, i.e.
+\[
+8a_1=n^2-5n-2 .
+\]
+From $a_1\ge1$ we get $n\ge7$, and from $a_2=a_1+1\le n$ we get $n^2-5n-2\le 8n-8$, i.e.\ $n^2-13n+6\le0$, so $n\le12$. For $n=7,8,\dots,12$ the quantity $n^2-5n-2$ equals $12,\,22,\,34,\,48,\,64,\,82$, and it is divisible by $8$ only for $n=10$ (giving $a_1=6$) and $n=11$ (giving $a_1=8$). This leaves exactly two sequences, each of which is realizable:
+\[
+\begin{array}{llll}
+n=10: & (6,7,16,26): & \{6\},\ \{7\},\ \{1,2,3,10\},\ \{4,5,8,9\}; \\[1pt]
+n=11: & (8,9,19,30): & \{8\},\ \{9\},\ \{1,2,5,11\},\ \{3,4,6,7,10\}.
+\end{array}
+\]
+
+Every feasible sequence with at most four terms falls into Step~0, Step~1, one of the families (A), (B), (D) with $a_2\ge a_1+2$, (E) of Step~4, or one of the eight exceptional sequences of Step~5. The induction is complete.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:main} covers $k\le4$ uniformly; in particular every feasible sequence with $k=2$ or $k=3$ terms is also realizable (for $k=2$ and $k=3$ only Steps 0--2 and family (A) occur, so the proof simplifies considerably).
+\end{remark}
+
+\section*{Part 2: non-realizable feasible sequences of every length $k\ge5$}
+
+The obstruction is a simple counting of elements.
+
+\begin{lemma}\label{lem:count}
+Let $a_1<\dots<a_k$ be a feasible sequence for $n$, and suppose exactly $p$ of its terms exceed $n$. If the sequence is realizable, then $n\ge k+p$.
+\end{lemma}
+
+\begin{proof}
+Fix a partition $X_1,\dots,X_k$ of $\intv{n}$ realizing the sequence. Every part is nonempty, since its sum $a_i$ is positive. Moreover every element of $\intv n$ is at most $n$, so a part whose sum exceeds $n$ contains at least two elements. Counting elements, $n=\sum_i|X_i|\ge (k-p)+2p=k+p$.
+\end{proof}
+
+\begin{proposition}[$k=5$]\label{prop:k5}
+The sequence $(1,2,3,7,8)$ is feasible for $n=6$ but not realizable.
+\end{proposition}
+
+\begin{proof}
+Its sum is $21=T_6$, and its terms are distinct, so it is feasible. Two of its terms exceed $6$, so by Lemma~\ref{lem:count} realizability would require $6\ge 5+2$, which is false.
+\end{proof}
+
+\begin{proposition}[$k\ge6$]\label{prop:kbig}
+Let $k\ge6$ and set $n=k+1\ (\ge7)$. The sequence
+\[
+(1,\ 2,\ 3,\ 5,\ 6,\ \dots,\ n-2,\ n+1,\ n+2),
+\]
+consisting of all integers from $1$ to $n+2$ except $4$, $n-1$ and $n$, is a feasible sequence of $k$ terms for $n$, but it is not realizable.
+\end{proposition}
+
+\begin{proof}
+The terms are distinct, and there are $(n+2)-3=n-1=k$ of them. Since
+\[
+T_{n+2}-T_n=(n+1)+(n+2)=2n+3=4+(n-1)+n,
+\]
+the sum of the sequence equals $T_{n+2}-4-(n-1)-n=T_n$, so the sequence is feasible for $n$. Exactly two of its terms, namely $n+1$ and $n+2$, exceed $n$; by Lemma~\ref{lem:count}, realizability would require $n\ge k+2=n+1$, a contradiction.
+\end{proof}
+
+\begin{remark}
+For $k=5$, $n=6$, the same recipe (all integers from $1$ to $8$ except $4$, $5$ and $6$; here the block $5,\dots,n-2$ is empty) produces exactly the sequence $(1,2,3,7,8)$ of Proposition~\ref{prop:k5}, so Propositions~\ref{prop:k5} and~\ref{prop:kbig} form a single family covering every $k\ge5$.
+\end{remark}
+
+\medskip
+\noindent\textbf{Conclusion.}
+By Theorem~\ref{thm:main}, every feasible sequence with $4$ terms is realizable, while by Propositions~\ref{prop:k5} and~\ref{prop:kbig} there is, for every $k\ge5$, a feasible sequence of $k$ terms which is not realizable. Hence the largest $k$ with the required property is
+\[
+\boxed{k=4}.
+\]
+
+\bigskip
+
+\begin{remark}[Note to the jury]
+The notion of realizability appears in the research literature under the name of the \emph{sumset partition problem}: a sequence is called \emph{$n$-realizable} if $\intv{n}$ can be partitioned into subsets with the prescribed sums. Sufficient conditions were given by F.-L.~Chen, H.-L.~Fu, Y.~Wang and J.~Zhou, \emph{Partition of a set of integers into subsets with prescribed sums}, Taiwanese J. Math. \textbf{9} (2005), 629--638, and A.~Lladó and J.~Moragas, \emph{On the sumset partition problem}, Electron. Notes Discrete Math. \textbf{34} (2009), 15--19, characterized the $n$-realizable sequences of length $k\le4$ (repeated terms allowed). The present formulation --- restricting to distinct terms and asking for the largest $k$ such that every feasible sequence is realizable --- does not seem to have been posed before, and the solution above is elementary and self-contained; the proposer nevertheless wishes to disclose this overlap.
+\end{remark}
+
+\end{document}

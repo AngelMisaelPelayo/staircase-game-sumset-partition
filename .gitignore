@@ -1,0 +1,21 @@
+# Private working notes — do not publish
+DISTANCE_TODO.md
+FIGURES_TODO.md
+GRAPH_REFORMULATION_NOTES.md
+
+# Python
+__pycache__/
+*.pyc
+
+# LaTeX build artifacts
+*.aux
+*.log
+!catalog/run.log
+*.out
+*.toc
+*.synctex.gz
+*.pdf
+missfont.log
+
+# macOS
+.DS_Store

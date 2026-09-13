@@ -1,0 +1,593 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\graphicspath{{figures/}}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{problem}{Problem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\intv}[1]{[#1]}
+\newcommand{\supp}{\operatorname{supp}}
+
+\title{A Staircase Tiling Game and a Two-Dimensional\\ Sumset Partition Problem}
+\author{Angel Pelayo\thanks{Email: \texttt{angel.pelayo@umich.mx}. The video game is playable at
+\url{https://app.tecnoenfoque.com/}. The source of this note, the scripts behind every computational claim
+and the catalog of non-realizable instances are at
+\url{https://github.com/AngelMisaelPelayo/staircase-game-sumset-partition}.}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We describe a solitaire tiling game which is exactly equivalent to the sumset partition problem: partitioning $\{1,\dots,n\}$ into subsets with prescribed sums. The game board --- a staircase whose rows must be monochromatic --- admits a natural second constraint: give each tile a \emph{figure} as well as a color, and require the columns to be figure-constant. The resulting two-attribute game defines a two-dimensional generalization of the sumset partition problem which, to our knowledge, has not been studied. We formalize the generalization, prove the first structural results (marginal conditions, a transposition duality, and a rigidity theorem for the support of a realizable matrix), reformulate the problem in terms of monotone lattice paths and, in the language of graph amalgamations, show that a matrix is realizable exactly when the bipartite multigraph it encodes is an amalgamation of the half graph, equivalently carries two orthogonal ascending star decompositions, and state the classification problem together with a conjecture, verified by computer for $n\le10$, that solves the case of two colors and two figures up to determining two extremal functions. We also introduce the distance to realizability, the number of tiles that must be re-typed to make an instance winnable, which the game computes as the minimal number of misplaced tiles; we show that it is bounded for any fixed number of colors, that distinct color counts do not keep it bounded, and that two colors and two figures already make it unbounded.
+\end{abstract}
+
+\section{The staircase game}
+
+Fix a positive integer $n$ and let $T_n=\tfrac{n(n+1)}{2}$. The board is the \emph{staircase}
+\[
+S_n=\{(i,j)\in\mathbb Z^2:\ 1\le j\le i\le n\},
+\]
+drawn with $i$ indexing rows and $j$ indexing columns, so that row $i$ consists of the $i$ cells $(i,1),\dots,(i,i)$ and column $j$ consists of the $n+1-j$ cells $(j,j),\dots,(n,j)$. Note that $|S_n|=T_n$.
+
+In the basic game the player is given $T_n$ tiles, each colored with one of $k$ colors, every color occurring at least once. The task is to place all the tiles on $S_n$, one per cell, so that
+\begin{itemize}
+\item[(R)] any two tiles in the same row have the same color.
+\end{itemize}
+Since the placement of tiles is unrestricted, an instance of the game is completely described by its color counts: a sequence $a_1,\dots,a_k$ of positive integers with $a_1+\dots+a_k=T_n$. We call such a sequence \emph{feasible} (repeated values are allowed), and we call it \emph{$n$-realizable} if $\intv n=\{1,\dots,n\}$ can be partitioned into sets $X_1,\dots,X_k$ with $\sigma(X_c)=a_c$ for all $c$, where $\sigma$ denotes the sum of the elements. Figure~\ref{fig:basic} shows an instance for $n=6$ before and after it is solved. The game is implemented as a video game, playable online at \url{https://app.tecnoenfoque.com/}; the boards in Figures~\ref{fig:basic}, \ref{fig:twoattr} and~\ref{fig:almost} are screenshots of it.
+
+\begin{proposition}\label{prop:1d}
+An instance $(a_1,\dots,a_k)$ of the basic game is winnable if and only if the sequence is $n$-realizable.
+\end{proposition}
+
+\begin{proof}
+Suppose the tiles are placed on $S_n$ satisfying (R), and let $x(i)\in\intv k$ be the common color of row $i$. Let $X_c=\{i:\ x(i)=c\}$. The rows have sizes $1,2,\dots,n$, each size occurring exactly once, so the $X_c$ partition $\intv n$ and $\sigma(X_c)$ equals the number of tiles of color $c$, namely $a_c$. Conversely, given a partition $X_1,\dots,X_k$ realizing the sequence, fill row $i$ entirely with color $x(i)=c$ for the unique $c$ with $i\in X_c$; the number of tiles of each color used is exactly $a_c$, and (R) holds.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[b]{0.46\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{level_12369_scrambled}
+  \caption{The tiles as dealt.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.46\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{level_12369_solved}
+  \caption{The unique solution.}
+\end{subfigure}
+\caption{The basic game on $S_6$ with color counts $(1,2,3,6,9)$. Tile positions carry
+no information (any tile may be moved anywhere); only the counts matter. The instance
+is $6$-realizable via $\{1\},\{2\},\{3\},\{6\},\{4,5\}$, and this is the only solution:
+the counts $1,2,3$ force rows $1,2,3$, so $9$ must be rows $4$ and $5$.}
+\label{fig:basic}
+\end{figure}
+
+Deciding which feasible sequences are $n$-realizable is the \emph{sumset partition problem}. Sufficient conditions were given by Chen, Fu, Wang and Zhou \cite{CFWZ}, and Llad\'o and Moragas \cite{LM} characterized the $n$-realizable sequences with $k\le4$ parts; no complete characterization for arbitrary $k$ is available. The problem entered the literature through the ascending subgraph decomposition conjecture of Alavi, Boals, Chartrand, Erd\H{o}s and Oellermann~\cite{ABCEO}: by Ma, Zhou and Zhou~\cite{MZZ}, a sequence is $n$-realizable exactly when the star forest with star sizes $a_1,\dots,a_k$ decomposes into stars with $1,2,\dots,n$ edges; Section~\ref{sec:graph} extends this to the two-attribute game. In a companion note~\cite{PelO} we consider the variant with pairwise distinct parts and show that $k=4$ is the largest number of parts for which \emph{every} feasible sequence with distinct parts is realizable.
+
+\section{Two attributes: the game with colors and figures}
+
+The staircase board has rows \emph{and} columns, and this suggests a second constraint that the one-dimensional problem cannot see. Suppose now that each tile carries two attributes: a \emph{color} $c\in\intv k$ and a \emph{figure} $f\in\intv m$ (say, square, triangle, circle, \dots). The task is to place all $T_n$ tiles on $S_n$ so that
+\begin{itemize}
+\item[(R)] any two tiles in the same row have the same color;
+\item[(C)] any two tiles in the same column have the same figure.
+\end{itemize}
+
+Again the instance is described by counts alone. Encode it as a $k\times m$ matrix $A=(a_{cf})$, where $a_{cf}\ge0$ is the number of tiles of color $c$ and figure $f$. We assume every color and every figure occurs, i.e.\ $A$ has no zero row and no zero column. Figure~\ref{fig:twoattr} shows an instance with $k=m=5$ on $S_6$ together with the pair of partitions that solves it.
+
+\begin{definition}
+A nonnegative integer $k\times m$ matrix $A$ with no zero row or column is \emph{feasible} for $n$ if $\sum_{c,f}a_{cf}=T_n$. It is \emph{$n$-realizable} if there exist a partition $R_1,\dots,R_k$ of $\intv n$ (the rows of the staircase, grouped by color) and a partition $C_1,\dots,C_m$ of $\intv n$ (the columns, grouped by figure) such that
+\begin{equation}\label{eq:main}
+a_{cf}\;=\;\#\{(i,j)\in S_n:\ i\in R_c,\ j\in C_f\}\;=\;\sum_{i\in R_c}\bigl|C_f\cap\intv i\bigr|
+\qquad\text{for all }c,f.
+\end{equation}
+\end{definition}
+
+\begin{proposition}\label{prop:2d}
+An instance $A$ of the two-attribute game is winnable if and only if $A$ is $n$-realizable.
+\end{proposition}
+
+\begin{proof}
+Constraint (R) says the color is a function $x$ of the row index and (C) says the figure is a function $y$ of the column index; then the cell $(i,j)$ holds a tile of type $(x(i),y(j))$, and with $R_c=x^{-1}(c)$, $C_f=y^{-1}(f)$ the number of cells of type $(c,f)$ is the middle quantity in \eqref{eq:main}. Since every color and figure occurs on some tile, all parts are nonempty, so $(R_c)$ and $(C_f)$ are partitions. Conversely, given partitions satisfying \eqref{eq:main}, place a tile of type $(c,f)$ on each cell $(i,j)$ with $i\in R_c$, $j\in C_f$; equation \eqref{eq:main} says this consumes exactly the given tile multiset, and (R), (C) hold by construction.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[c]{0.48\textwidth}
+  \centering
+  \includegraphics[width=0.986\linewidth]{level_12369_2d}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\textwidth}
+  \[
+  A=\begin{pmatrix}
+  1&0&0&0&0\\
+  1&1&0&0&0\\
+  1&1&1&0&0\\
+  2&2&2&3&0\\
+  1&1&1&2&1
+  \end{pmatrix}
+  \]
+  \begin{align*}
+  R&=\bigl(\{1\},\{2\},\{3\},\{4,5\},\{6\}\bigr),\\
+  C&=\bigl(\{1\},\{2\},\{3\},\{4,5\},\{6\}\bigr).
+  \end{align*}
+\end{minipage}
+\caption{A two-attribute instance on $S_6$ with $k=m=5$, as dealt by the video game.
+Left: the board. The color bars beside the rows and the figures above the columns
+display the solution: in the solved position every tile in row $i$ has the color of
+its bar (constraint (R)) and every tile in column $j$ has the figure of its header
+(constraint (C)). Right: the instance matrix $A$, rows indexed by color in the order
+of the bars from top to bottom and columns indexed by figure in the order of the
+headers from left to right, and the two partitions of $\intv6$ that realize it
+(here they happen to coincide). This is the ordering of
+Proposition~\ref{prop:support}(ii), colors by increasing $\max R_c$ and figures by
+increasing $\min C_f$, and the nested-prefix support is visible. The row sums
+$(1,2,3,9,6)$ are the sums $\sigma(R_c)$; the column sums $(6,5,4,5,1)$ are the sums
+$\sigma(\overline C_f)$ of Proposition~\ref{prop:marginals}, counted with the
+reflection $j\mapsto 7-j$.}
+\label{fig:twoattr}
+\end{figure}
+
+\begin{remark}
+In matrix form: let $X\in\{0,1\}^{n\times k}$ and $Y\in\{0,1\}^{n\times m}$ be the indicator matrices of the two partitions (one $1$ per row) and let $L\in\{0,1\}^{n\times n}$ be the lower-triangular all-ones matrix, $L_{ij}=[j\le i]$. Then $A$ is $n$-realizable if and only if
+\[
+A=X^{\mathsf T}L\,Y
+\]
+for some such $X,Y$. The triangular matrix $L$ \emph{is} the staircase; it is the only place where the geometry of the board enters. (Replacing $L$ by the all-ones matrix would give $a_{cf}=|R_c||C_f|$, a trivial problem; the triangle is what couples the two partitions.)
+\end{remark}
+
+\begin{problem}[Main problem]\label{prob:main}
+Characterize the $n$-realizable matrices.
+\end{problem}
+
+The remainder of this note collects what we know about Problem~\ref{prob:main}: necessary conditions and how they fail to be sufficient, two reformulations (by lattice paths and by graph amalgamations), a distance measuring how far a non-realizable instance is from a realizable one, and a conjectural solution of the first nontrivial case $k=m=2$.
+
+\section{Necessary conditions}\label{sec:necessary}
+
+\subsection{Marginals}
+
+The two-dimensional problem projects onto two instances of the one-dimensional one.
+
+\begin{proposition}\label{prop:marginals}
+Let $A$ be $n$-realizable, via partitions $(R_c)$ and $(C_f)$. Then
+\[
+\sum_{f=1}^m a_{cf}=\sigma(R_c),
+\qquad
+\sum_{c=1}^k a_{cf}=\sigma(\overline C_f),\quad\text{where }\overline C_f=\{\,n+1-j:\ j\in C_f\,\}.
+\]
+In particular the row-sum sequence of $A$ and the column-sum sequence of $A$ are both $n$-realizable sequences in the one-dimensional sense.
+\end{proposition}
+
+\begin{proof}
+Row $i$ of the staircase has $i$ cells, so $\sum_f a_{cf}=\sum_{i\in R_c}i=\sigma(R_c)$. Column $j$ has $n+1-j$ cells, so $\sum_c a_{cf}=\sum_{j\in C_f}(n+1-j)=\sigma(\overline C_f)$; and $(\overline C_f)_f$ is again a partition of $\intv n$.
+\end{proof}
+
+\subsection{Duality}
+
+Colors and figures play symmetric roles, via the reflection of the staircase in its anti-diagonal.
+
+\begin{proposition}\label{prop:duality}
+$A$ is $n$-realizable if and only if $A^{\mathsf T}$ is $n$-realizable.
+\end{proposition}
+
+\begin{proof}
+The map $\rho(i,j)=(n+1-j,\,n+1-i)$ is an involution of $S_n$ carrying column $j$ onto row $n+1-j$ and row $i$ onto column $n+1-i$. If $(R_c)$, $(C_f)$ realize $A$, set $R'_f=\{\,n+1-j:\ j\in C_f\,\}$ and $C'_c=\{\,n+1-i:\ i\in R_c\,\}$. For all $f,c$, substituting $(u,w)=\rho(i,j)$,
+\[
+\#\{(u,w)\in S_n:\ u\in R'_f,\ w\in C'_c\}
+=\#\{(i,j)\in S_n:\ j\in C_f,\ i\in R_c\}
+=a_{cf},
+\]
+so $(R'_f)$, $(C'_c)$ realize $A^{\mathsf T}$.
+\end{proof}
+
+\subsection{Rigidity of the support}
+
+The genuinely two-dimensional obstructions begin with the \emph{support} $\supp A=\{(c,f):a_{cf}>0\}$. The cell $(1,1)$ lies in column $1$, which meets every row, and row $n$ meets every column; this propagates positivity through the whole matrix.
+
+\begin{proposition}\label{prop:support}
+Let $A$ be $n$-realizable via $(R_c)$, $(C_f)$. Then
+\[
+a_{cf}>0\iff \min C_f\le\max R_c .
+\]
+Consequently:
+\begin{itemize}
+\item[(i)] the row of $A$ indexed by the color $c^\ast$ with $n\in R_{c^\ast}$ is strictly positive, and the column indexed by the figure $f^\ast$ with $1\in C_{f^\ast}$ is strictly positive;
+\item[(ii)] ordering the colors by increasing $\max R_c$ and the figures by increasing $\min C_f$, the support of each row of $A$ is a prefix of the columns, and these prefixes are nested (the support is a staircase-shaped Young diagram anchored at the full column $f^\ast$ and the full row $c^\ast$);
+\item[(iii)] $|\supp A|\ge k+m-1$;
+\item[(iv)] $k\le n$ and $m\le n$;
+\item[(v)] $\supp A$ does not decompose: there is no splitting $\intv k=K_1\sqcup K_2$, $\intv m=M_1\sqcup M_2$ into nonempty classes with $\supp A\subseteq (K_1\times M_1)\cup(K_2\times M_2)$.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+The set counted by \eqref{eq:main} is nonempty iff some $i\in R_c$ and $j\in C_f$ satisfy $j\le i$, i.e.\ iff $\min C_f\le\max R_c$. For (i), $\max R_{c^\ast}=n\ge\min C_f$ for every $f$, and $\min C_{f^\ast}=1\le\max R_c$ for every $c$. For (ii), the numbers $\max R_c$ are pairwise distinct, as are the numbers $\min C_f$, and after sorting, $a_{cf}>0$ is the condition that the column threshold does not exceed the row threshold. For (iii), the full row and full column of (i) meet in one entry, giving at least $m+k-1$ positive entries. For (iv), the parts $R_1,\dots,R_k$ are nonempty and disjoint in $\intv n$. For (v), say $c^\ast\in K_1$; by (i) row $c^\ast$ is positive in every column, so $M_2=\emptyset$.
+\end{proof}
+
+\begin{example}\label{ex:diag}
+Let $n=2$ and $A=\begin{pmatrix}1&0\\0&2\end{pmatrix}$: one red square and two blue circles. Then $A$ is feasible, and \emph{both} marginals are realizable: the row sums $(1,2)$ via $\{1\},\{2\}$ and the column sums $(1,2)$ via $\overline C$-partition $\{1\},\{2\}$. But $\supp A$ decomposes, so by Proposition~\ref{prop:support}(v) $A$ is not $2$-realizable. Concretely: the red tile is alone in its row, so it sits in row $1$, hence in cell $(1,1)$, hence in column $1$; but column $1$ also meets row $2$, which is blue, so a blue tile shares a column with the red square and the figures clash. The coupling between the two partitions is strictly stronger than the two one-dimensional shadows.
+\end{example}
+
+\begin{remark}
+Proposition~\ref{prop:support} has no one-dimensional analogue: it is a constraint on \emph{which} color-figure types coexist, invisible to the marginals. Together with Proposition~\ref{prop:marginals} it still does not suffice: exhaustive computation for $k=m=2$ shows that among feasible matrices satisfying all conditions above, roughly half are not realizable already for small $n$ (see Table~\ref{tab:counts}).
+\end{remark}
+
+\subsection{Degenerate cases}
+
+If $m=1$ (a single figure), condition (C) is vacuous, $A$ is a column vector, and \eqref{eq:main} reduces to the one-dimensional sumset partition problem. Therefore \emph{any complete answer to Problem~\ref{prob:main} contains a complete characterization of $n$-realizable sequences}, which is not currently known for $k\ge5$. A realistic program is thus: solve Problem~\ref{prob:main} for small $k,m$, or in structured regimes where the two-dimensional rigidity is strongest, rather than in full generality at once.
+
+\section{A lattice-path reformulation}
+
+Fix the figure partition, i.e.\ the map $y:\intv n\to\intv m$, and record its prefix counts
+\[
+v(i)=\bigl(|C_1\cap\intv i|,\dots,|C_m\cap\intv i|\bigr)\in\mathbb Z_{\ge0}^m,
+\qquad v(0)=0,\quad v(i)=v(i-1)+e_{y(i)} .
+\]
+Then $v(0),v(1),\dots,v(n)$ is a monotone lattice path in $\mathbb Z_{\ge0}^m$ ($n$ unit steps), and row $i$ of the staircase contains exactly $v(i)_f$ cells of figure $f$. Equation \eqref{eq:main} becomes: the vectors $v(1),\dots,v(n)$ can be partitioned into $k$ groups whose sums are the rows of $A$. Hence:
+
+\begin{proposition}\label{prop:path}
+$A$ is $n$-realizable if and only if there exist a monotone lattice path $0=v(0),v(1),\dots,v(n)$ in $\mathbb Z^m_{\ge0}$ and a partition $\intv n=R_1\sqcup\dots\sqcup R_k$ with
+\[
+\sum_{i\in R_c}v(i)=(a_{c1},\dots,a_{cm})\qquad\text{for all }c .
+\]
+\end{proposition}
+
+For $m=1$ the path is forced, $v(i)=i$, recovering the classical problem; for $m\ge2$ the player chooses the path and then solves a vector-valued sumset partition problem along it.
+
+\begin{remark}[Algorithmic consequences]
+For fixed $k$ and $m$, Proposition~\ref{prop:path} yields a dynamic program deciding realizability in time polynomial in $n$: process $i=1,\dots,n$, with state the current path position $v(i)$ together with the matrix of partial group sums, all entries bounded by $T_n$. In the opposite direction, sampling the pair $(x,y)$ at random and computing $A=X^{\mathsf T}LY$ generates instances that are winnable by design, with a planted solution --- this is how levels of the video game implementing the two-attribute game are generated.
+\end{remark}
+
+\section{A graph-theoretic reformulation}\label{sec:graph}
+
+The staircase is the edge set of a graph. Let $H_n$ be the bipartite graph with vertex classes $\{r_1,\dots,r_n\}$ and $\{c_1,\dots,c_n\}$ and an edge $r_ic_j$ whenever $j\le i$; this is the \emph{half graph} (also called the chain graph or difference graph). The cell $(i,j)$ of $S_n$ is the edge $r_ic_j$, row $i$ is the star at $r_i$, which has degree $i$, and column $j$ is the star at $c_j$, which has degree $n+1-j$.
+
+We use the language of \emph{amalgamations}, introduced by Hilton \cite{Hil} and Nash-Williams \cite{NW} for the study of Hamiltonian decompositions and edge-colorings (see the survey \cite{BR}). If $G$ is a graph and $\varphi$ is a surjection from $V(G)$ onto a set $V$, the amalgamation $G/\varphi$ is the multigraph with vertex set $V$ that has one edge $\varphi(u)\varphi(v)$ for every edge $uv$ of $G$; loops and parallel edges may arise. Conversely $G$ is a \emph{detachment} of $G/\varphi$: each vertex $w$ of $G/\varphi$ is split into the vertices of $\varphi^{-1}(w)$, called its \emph{pieces}, whose degrees sum to the degree of $w$.
+
+Encode a feasible $k\times m$ matrix $A$ as the bipartite multigraph $M_A$ with vertex classes $\intv k$ (the colors) and $\intv m$ (the figures) and $a_{cf}$ parallel edges between $c$ and $f$. Then $M_A$ has $T_n$ edges and, since $A$ has no zero row or column, no isolated vertex. Every detachment of $M_A$ is bipartite, with the pieces of the colors on one side and the pieces of the figures on the other.
+
+\begin{lemma}\label{lem:halfgraph}
+A simple bipartite graph with degree sequence $1,2,\dots,n$ in both vertex classes is isomorphic to $H_n$, via the map sending the vertex of degree $i$ in the first class to $r_i$ and the vertex of degree $n+1-j$ in the second class to $c_j$.
+\end{lemma}
+
+\begin{proof}
+Induction on $n$, the case $n=1$ being clear. The vertex of degree $n$ in the first class is adjacent to all $n$ vertices of the second class; deleting it lowers every degree in the second class by one, so the vertex that had degree $1$ becomes isolated, and after deleting it as well both classes have degree sequence $1,\dots,n-1$. By induction the remaining graph is $H_{n-1}$ with the stated labelling; restoring the two deleted vertices as $r_n$, adjacent to every $c_j$, and $c_n$, adjacent to $r_n$ only, gives $H_n$.
+\end{proof}
+
+\begin{proposition}[Amalgamation form]\label{prop:amalg}
+For a feasible matrix $A$ the following are equivalent:
+\begin{itemize}
+\item[(i)] $A$ is $n$-realizable;
+\item[(ii)] $M_A$ is an amalgamation of the half graph: $M_A=H_n/\varphi$ for a surjection $\varphi$ mapping $\{r_1,\dots,r_n\}$ onto $\intv k$ and $\{c_1,\dots,c_n\}$ onto $\intv m$;
+\item[(iii)] $M_A$ has a simple detachment with degree sequence $1,2,\dots,n$ in both vertex classes.
+\end{itemize}
+In (ii) and (iii) the pieces of color $c$ have degrees forming the set $R_c$ and the pieces of figure $f$ have degrees forming the set $\overline C_f=\{n+1-j:\ j\in C_f\}$.
+\end{proposition}
+
+\begin{proof}
+(i)$\Rightarrow$(ii). Let $(R_c)$, $(C_f)$ realize $A$ and let $x,y$ be the class functions, $x(i)=c$ for $i\in R_c$ and $y(j)=f$ for $j\in C_f$. Put $\varphi(r_i)=x(i)$ and $\varphi(c_j)=y(j)$; the parts being nonempty, $\varphi$ is onto both classes. The edge $r_ic_j$ is sent to $x(i)y(j)$, so the number of edges of $H_n$ sent to the pair $\{c,f\}$ is the middle quantity of \eqref{eq:main}, namely $a_{cf}$, and $H_n/\varphi=M_A$.
+
+(ii)$\Rightarrow$(iii). $H_n$ is itself a simple detachment of $M_A$ with the stated degrees.
+
+(iii)$\Rightarrow$(i). Let $G$ be the detachment and $\varphi$ the detachment map from $V(G)$ onto $V(M_A)$. By Lemma~\ref{lem:halfgraph} we may identify $G$ with $H_n$ so that $r_i$ is the color piece of degree $i$ and $c_j$ the figure piece of degree $n+1-j$. Put $R_c=\{i:\ \varphi(r_i)=c\}$ and $C_f=\{j:\ \varphi(c_j)=f\}$. These are partitions of $\intv n$ into nonempty parts, and the number of edges of $H_n$ between $\varphi^{-1}(c)$ and $\varphi^{-1}(f)$ is both $a_{cf}$ and the middle quantity of \eqref{eq:main}.
+
+The statement about the degrees of the pieces is read off from $\deg r_i=i$ and $\deg c_j=n+1-j$.
+\end{proof}
+
+\begin{remark}
+The detachment in (iii) is unique up to isomorphism, by Lemma~\ref{lem:halfgraph}; what is not determined is the detachment map, that is, which degrees are grouped under which color and figure, and this is exactly Problem~\ref{prob:main}. The results of Section~\ref{sec:necessary} are statements about $H_n$: the marginal conditions say that the degree of $c$ in $M_A$ is the sum $\sigma(R_c)$ of the degrees of its pieces; the duality is the isomorphism $r_i\mapsto c_{n+1-i}$, $c_j\mapsto r_{n+1-j}$ of $H_n$ onto itself, which exchanges the two classes; and the rigidity of the support comes from the two vertices $r_n$ and $c_1$ that are adjacent to the whole opposite class.
+\end{remark}
+
+\begin{remark}[Star forests and ascending subgraph decompositions]
+For $m=1$ the multigraph $M_A$ is a \emph{multistar}: one figure vertex joined to color $c$ by $a_c$ parallel edges. Splitting the figure vertex completely, into $T_n$ pieces of degree $1$, gives the star forest $F_a$ with star sizes $a_1,\dots,a_k$; and a realization $(R_c)$ decomposes the star $K_{1,a_c}$ into stars $K_{1,i}$, $i\in R_c$. Thus $a$ is $n$-realizable if and only if $F_a$ has an \emph{ascending star decomposition}: a decomposition into stars with $1,2,\dots,n$ edges. This is the observation through which the sumset partition problem entered the literature: the ascending subgraph decomposition (ASD) conjecture of Alavi, Boals, Chartrand, Erd\H{o}s and Oellermann \cite{ABCEO} asks that every graph with $T_n$ edges decompose into subgraphs $G_1,\dots,G_n$ with $|E(G_i)|=i$ and $G_i$ isomorphic to a subgraph of $G_{i+1}$, and Ma, Zhou and Zhou \cite{MZZ} reduced its star version for star forests to the sumset partition problem. The star version is strictly stronger than the ASD: for $n=3$ the sequence $(4,1,1)$ is not $3$-realizable, but the star forest $K_{1,4}\cup 2K_2$ has the ascending decomposition $G_1=K_2$, $G_2=P_3$, $G_3=P_3\cup K_2$. The ASD conjecture itself has been proved for all sufficiently large $n$ by Katsamaktsis, Letzter, Pokrovskiy and Sudakov \cite{KLPS}, so the obstructions studied here live in the star version and in its two-sided analogue, which we now state.
+\end{remark}
+
+In a multigraph, a \emph{star} is a set of edges all incident with one vertex, its center; parallel edges are allowed, and a star with $i$ edges is trivially isomorphic to a subgraph of a star with $i+1$ edges, so a decomposition into stars with $1,2,\dots,n$ edges is an ASD in the sense of \cite{ABCEO}.
+
+\begin{proposition}[Orthogonal ascending star decompositions]\label{prop:orth}
+$A$ is $n$-realizable if and only if the edge set of $M_A$ admits two decompositions,
+\[
+E(M_A)=S_1\sqcup\dots\sqcup S_n=T_1\sqcup\dots\sqcup T_n ,
+\]
+where $S_i$ is a star with $i$ edges centered at a color and $T_j$ is a star with $n+1-j$ edges centered at a figure, such that
+\[
+|S_i\cap T_j|=[\,j\le i\,]\qquad\text{for all }i,j\in\intv n .
+\]
+\end{proposition}
+
+\begin{proof}
+Given $\varphi$ as in Proposition~\ref{prop:amalg}(ii), let $S_i$ be the image of the star of $H_n$ at $r_i$ and $T_j$ the image of the star at $c_j$; the amalgamation map is a bijection on edges, so these are stars of the required sizes, centered at $\varphi(r_i)$ and $\varphi(c_j)$, forming two decompositions of $E(M_A)$, and $S_i\cap T_j$ is the image of the set of common edges of the two stars of $H_n$, which is $\{r_ic_j\}$ if $j\le i$ and empty otherwise.
+
+Conversely, given the two decompositions, every edge $e$ of $M_A$ lies in exactly one $S_i$ and exactly one $T_j$, and then $j\le i$ because $S_i\cap T_j\ne\emptyset$. The map $e\mapsto(i,j)$ from $E(M_A)$ to $S_n$ is injective, since $|S_i\cap T_j|\le1$, and both sets have $T_n$ elements, so it is a bijection. Let $x(i)$ be the center of $S_i$ and $y(j)$ the center of $T_j$. The edge $e$ with $e\mapsto(i,j)$ is incident with $x(i)$ and with $y(j)$, which lie in different classes, so $e$ joins $x(i)$ to $y(j)$. Hence $a_{cf}=\#\{(i,j)\in S_n:\ x(i)=c,\ y(j)=f\}$, which is \eqref{eq:main} for $R_c=x^{-1}(c)$, $C_f=y^{-1}(f)$. Every color is the center of some $S_i$, because it is incident with some edge and every edge of a star is incident with its center; likewise every figure is the center of some $T_j$. So all parts are nonempty and $A$ is $n$-realizable.
+\end{proof}
+
+Proposition~\ref{prop:orth} is the two-attribute analogue of the ascending star decomposition of star forests described above: the colors and the figures each see an ascending star decomposition of the same multigraph, one by the rows and one by the columns, and the two are coupled by the requirement that the row star of size $i$ and the column star of size $n+1-j$ share an edge exactly when $j\le i$. Two decompositions of one graph with a prescribed intersection pattern are reminiscent of the orthogonal double covers of Gronau, Mullin and Rosa \cite{GMR}, in which a single family of subgraphs covers every edge twice and any two members share exactly one edge; here there are two families, and the intersection matrix is the triangular matrix $L$ instead of the all-ones matrix. We are not aware of any previous study of this two-sided problem.
+
+\begin{remark}[Detachments with prescribed degrees]
+The detachment theorems in the literature go in the opposite direction from Proposition~\ref{prop:amalg}(iii). The theorem of Nash-Williams \cite{NW}, in the general form of Bahmanian and Rodger \cite[Thm.~1]{BR}, says that for every edge-colored multigraph $H$ and every prescription $\eta(w)$ of the number of pieces of each vertex $w$ (with $\eta(w)=1$ where $H$ has loops at $w$) there is a loopless $\eta$-detachment in which the pieces of $w$ have degrees $\deg(w)/\eta(w)$ rounded up or down, in every color class, and the multiplicity between a piece of $w$ and a piece of $z$ is $m(w,z)/(\eta(w)\eta(z))$ rounded up or down; these \emph{fair} detachments are the tool behind the Hamiltonian decomposition and embedding theorems of \cite{Hil,BR}. Proposition~\ref{prop:amalg}(iii) asks instead for pieces with prescribed and pairwise distinct degrees. The general problem of deciding whether a bipartite multigraph has a simple detachment with prescribed piece degrees is the problem of deciding whether a $0$--$1$ matrix with prescribed row sums, column sums and block sums exists, the blocks being the pairs of vertices of the multigraph; in our case the row and column sums $1,\dots,n$ force the matrix (Lemma~\ref{lem:halfgraph}), and the whole difficulty is in the block sums, which is why Problem~\ref{prob:main} is a partition problem and not a matrix problem. We do not know of results on detachments with prescribed unequal degrees; see Problem~\ref{prob:detach}.
+\end{remark}
+
+\begin{remark}[Bipartite ASD]
+Aroca and Llad\'o \cite{AL} proved that a bipartite graph with $T_n$ edges admits an ASD into \emph{star forests} whenever the degree sequence $d_1\le\dots\le d_k$ of one of its classes satisfies $d_{k-i}\ge n-i$ for $0\le i\le k-1$. In the language of the game this relaxes constraint (R): the tiles of row $i$ may carry several colors, provided the star forest of row $i$ embeds in that of row $i+1$, while the columns carry no constraint at all. The two-attribute game relaxes nothing and adds constraint (C). A common generalization, an ASD of a bipartite multigraph into star forests with a coupling between the two classes, contains both problems.
+\end{remark}
+
+\section{Distance to realizability}\label{sec:distance}
+
+If a level of the game cannot be won, how far is it from a winnable one? The natural unit is one tile: the player may \emph{re-type} a tile (recolor it, or reshape it) and asks how many re-typings are needed before the level becomes solvable. This section makes the question precise, shows that the answer is computed by the game itself as the minimal number of misplaced tiles on the best possible board, and collects what we know about its size.
+
+\begin{definition}\label{def:dist}
+Let $A$ be a $k\times m$ matrix feasible for $n$. Its \emph{distance to realizability} is
+\[
+d_n(A)=\min\Bigl\{\tfrac12\|A-B\|_1:\ B\text{ is $n$-realizable}\Bigr\},\qquad \|A-B\|_1=\sum_{c,f}|a_{cf}-b_{cf}|,
+\]
+where $B$ ranges over the $n$-realizable $k\times m$ matrices \emph{including those with zero rows or columns}: such a $B$ is an $n$-realizable matrix of smaller format (some colors or figures no longer occur), padded with zero rows or columns. In the one-attribute game ($m=1$) an instance is a feasible sequence $a_1\ge\dots\ge a_k$, the tiles of one color are interchangeable, and the definition reads
+\[
+d_n(a)=\min\Bigl\{\tfrac12\sum_{i=1}^k|a_i-b_i|:\ b_1\ge\dots\ge b_k\ge0\ \text{with $n$-realizable positive entries}\Bigr\}.
+\]
+\end{definition}
+
+Two remarks on the modelling. First, $A$ and $B$ both sum to $T_n$, so $\|A-B\|_1$ is even and $\tfrac12\|A-B\|_1$ is exactly the number of tiles whose type must be changed to turn the tile multiset of $A$ into that of $B$: the entries with $a_{cf}>b_{cf}$ hold the tiles to be re-typed and the entries with $a_{cf}<b_{cf}$ the types they receive. In particular $d_n(A)=0$ if and only if $A$ is $n$-realizable, and $d_n(A)$ is the least number of re-typings after which the instance is winnable. Second, a re-typing may make a color or a figure disappear, and Definition~\ref{def:dist} allows this. The variant $d'_n$ in which every $b_i$ must stay positive (the target has exactly $k$ colors) satisfies $d'_n\ge d_n$ and can be strictly larger: for every $n\ge4$ the sequence $(T_n-3,1,1,1)$ has $d_n=1$, witnessed by $(T_n-3,2,1,0)$ with blocks $\{2\}$, $\{1\}$ and the rest of $\intv n$, whereas $d'_n=3$. Indeed a realizable target with four positive parts has at most one part equal to $1$ and at most one equal to $2$, because $(1,1)$ and $(2,2)$ are not realizable, so its three smallest parts sum to at least $1+2+3=6$ and the distance from $(1,1,1)$ is at least $3$; the target $(T_n-6,3,2,1)$ attains it. Proposition~\ref{prop:defect} explains why $d_n$, and not $d'_n$, is the quantity the game sees; $d'_n$ is nevertheless recorded below where it differs.
+
+\begin{example}\label{ex:dist}
+The sequence $(1,2,3,7,8)$ is not $6$-realizable: the counts $1,2,3$ force the blocks $\{1\},\{2\},\{3\}$, and $\{4,5,6\}$ has no split with sums $7$ and $8$. Its distance is $d_6(1,2,3,7,8)=1$, witnessed by $(1,2,3,6,9)$ (Figure~\ref{fig:basic}); the nearest target with a vanishing color is $(0,2,3,7,9)$, at the same distance. The matrix $A=\begin{pmatrix}1&0\\0&2\end{pmatrix}$ of Example~\ref{ex:diag} has $d_2(A)=1$: changing the red square into a red circle gives $\begin{pmatrix}0&1\\0&2\end{pmatrix}$, which is $2$-realizable with $R=(\{1\},\{2\})$ and a single figure.
+\end{example}
+
+\begin{proposition}[Defect equals distance]\label{prop:defect}
+For a placement $P$ of the tiles of $A$ on $S_n$ (one tile per cell) let the \emph{defect} $\operatorname{def}(P)$ be the least number of tiles whose type must be changed for $P$ to satisfy (R) and (C). Then
+\[
+d_n(A)=\min_P\operatorname{def}(P).
+\]
+In the one-attribute game the same holds with (R) alone, and $\operatorname{def}(P)=\sum_{i=1}^n(i-\mu_i)$, where $\mu_i$ is the largest number of tiles of one color in row $i$ of $P$.
+\end{proposition}
+
+\begin{proof}
+Let $P$ have defect $d$ and re-type $d$ of its tiles so that (R) and (C) hold. The result is a placement satisfying (R) and (C) of some tile multiset $B$, so $B$ is $n$-realizable by the argument of Proposition~\ref{prop:2d} (if a color or figure has disappeared, $B$ is realizable in a smaller format, with the vanished classes empty); and $B$ differs from $A$ by $d$ single-tile changes, so $\tfrac12\|A-B\|_1\le d$. Hence $d_n(A)\le\min_P\operatorname{def}(P)$.
+
+Conversely let $B$ be $n$-realizable with $\tfrac12\|A-B\|_1=d$, and take a placement of the tiles of $B$ satisfying (R) and (C) (Proposition~\ref{prop:2d}). The entries with $b_{cf}>a_{cf}$ contain $\sum_{c,f}(b_{cf}-a_{cf})^+=d$ surplus tiles; re-type them, one by one, into the types $(c,f)$ with $b_{cf}<a_{cf}$, which have total deficit $d$. The resulting board carries the multiset $A$ and violates (R) or (C) in at most the $d$ re-typed tiles, so it is a placement $P$ of $A$ with $\operatorname{def}(P)\le d$.
+
+For $m=1$ only (R) matters, and row $i$ is made monochromatic by re-typing all tiles that do not have its most frequent color, that is $i-\mu_i$ tiles; no fewer suffice, and rows are independent.
+\end{proof}
+
+Thus the two quantities that the game makes visible, the number of tiles to re-type and the number of wrong tiles on the best board, coincide, and their common value is the $\ell^1$ distance to the set of realizable instances. Note that vanishing classes must be allowed in Definition~\ref{def:dist} for the equality to hold: a board whose re-typing kills a color still counts. Figure~\ref{fig:almost} shows the board behind Example~\ref{ex:dist}. The dynamic program of the remark after Proposition~\ref{prop:path} computes $d_n(A)$ as well: run it on the same state space with the classes allowed to be empty, and score each terminal matrix $B$ by $\tfrac12\|A-B\|_1$ instead of testing $B=A$; for fixed $k$ and $m$ this is polynomial in $n$.
+
+\begin{remark}[Graph form of the distance]
+In the language of Section~\ref{sec:graph}, re-typing a tile of type $(c,f)$ into type $(c',f')$ moves one edge of $M_A$ from the pair $\{c,f\}$ to the pair $\{c',f'\}$. Hence $d_n(A)$ is the least number of edges of $M_A$ that must be moved between vertex pairs, keeping the two classes and allowing a vertex to become isolated, for the result to be an amalgamation of the half graph $H_n$; for $m=1$ it is the number of edges to be moved between the stars of a star forest until it acquires an ascending star decomposition. This is an edit distance from a graph to a class of graphs, measured in edge moves rather than in edge insertions and deletions. For the class of graphs having an ASD in the sense of \cite{ABCEO} the corresponding distance is $0$ for all large $n$ by \cite{KLPS}; the quantity carries information only in the star version and in the two-sided version of Proposition~\ref{prop:orth}.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.46\textwidth]{level_12378_almost}
+\caption{The instance $(1,2,3,7,8)$ on $S_6$ is not $6$-realizable: $1,2,3$ force the
+blocks $\{1\},\{2\},\{3\}$, and $\{4,5,6\}$ has no split with sums $7$ and $8$. The
+placement shown has exactly one tile violating (R). Recoloring it yields the
+realizable instance $(1,2,3,6,9)$ of Figure~\ref{fig:basic}, so
+$d_6(1,2,3,7,8)=1$.}
+\label{fig:almost}
+\end{figure}
+
+\subsection{One attribute: how far can a sequence be?}
+
+Write $f(k)=\sup_n\max_a d_n(a)$, the maximum over all $n$ and all $n$-feasible sequences with exactly $k$ positive parts. Exhaustive computation (all set partitions of $\intv n$, all feasible sequences) gives the values in Table~\ref{tab:dist1}: in the range computed the maximum does not depend on $n$, and it is attained by sequences with \emph{repeated small parts}, such as $(T_n-2,1,1)$, $(T_n-4,2,1,1)$, $(T_n-8,2,2,2,2)$, $(T_n-12,3,3,3,3)$ and $(T_n-5,1,1,1,1,1)$. These are precisely the sequences containing a forbidden subsequence in the sense of Llad\'o and Moragas \cite{LM,Mor}: a value $v$ can be a singleton block only once, so repeated small values must be paid for.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c|ccccccc|c}
+$k$ & $n=4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10$ & $\max d'_n$\\\hline
+$3$ & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1\\
+$4$ & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 3\\
+$5$ & 3 & 3 & 3 & 3 & 3 & 3 & 3 & 6\\
+$6$ & -- & -- & 3 & 3 & 3 & 3 & 3 & 10
+\end{tabular}
+\caption{$\max_a d_n(a)$ over all $n$-feasible sequences with exactly $k$ positive parts, $k\le n$ (the value $3$ for $k=5$, $n=4$ comes from $(2,2,2,2,2)$). Last column: the maximum of the variant $d'_n$ with vanishing forbidden, which is constant in $n$ as well and is attained by $(T_n-k+1,1,\dots,1)$.}
+\label{tab:dist1}
+\end{table}
+
+\begin{proposition}\label{prop:fk}
+\begin{itemize}
+\item[(i)] $f(3)=f(4)=1$: every non-realizable feasible sequence with three or four parts is one re-typing away from a realizable one.
+\item[(ii)] For every $k\ge5$, $f(k)<\infty$. More precisely, if $n\ge4k-1$ then every $n$-feasible sequence $a$ with $k$ parts has $d_n(a)\le\sum_{a_i<4k}(4k-a_i)\le(k-1)(4k-1)$, and the same bound holds for $d'_n$.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+(ii) Let $n\ge4k-1$, so $T_n\ge T_{4k-1}=2k(4k-1)$, and let $S=\{i:a_i<4k\}$. Since $\sum_ia_i=T_n>k(4k-1)$, some part is at least $4k$. Set $b_i=4k$ for $i\in S$ and lower the parts $a_i\ge4k$ by a total of $D=\sum_{i\in S}(4k-a_i)$, keeping each of them at least $4k$; this is possible because the available slack is $\sum_{a_i\ge4k}(a_i-4k)\ge T_n-4k^2\ge4k^2-2k\ge(k-1)(4k-1)\ge D$. The sequence $b$ is $n$-feasible, has $k$ positive parts, and its least part exceeds $4k-1$; by the theorem of Llad\'o and Moragas \cite{LM} (see also \cite[Thm.~4.4]{Mor}), for $k\ge5$ and $n\ge4k-1$ such a sequence is $n$-realizable. As sorting minimizes the $\ell^1$ distance between two sequences, $d'_n(a)\le\tfrac12\sum_i|a_i-b_i|=D$. For $n<4k-1$ there are finitely many feasible sequences, so $f(k)<\infty$.
+
+(i) Let $k=3$ and let $a_1\ge a_2\ge a_3$ be $n$-feasible and not $n$-realizable. If $a_2\ge n$ the sequence is realizable by the theorem of Chen, Fu, Wang and Zhou \cite{CFWZ} ($m_{k-1}\ge n$ suffices), so $a_3\le a_2\le n-1$. If $a_2>a_3$, the blocks $\{a_2\},\{a_3\}$ and the rest of $\intv n$ realize $a$; if $a_2=a_3=v\ge3$, so do $\{v\},\{1,v-1\}$ and the rest. Hence $a=(T_n-2,1,1)$ or $(T_n-4,2,2)$, and $(T_n-1,1)$, resp.\ $(T_n-3,2,1)$, is realizable at distance $1$.
+
+Let $k=4$. For $n\le7$ the claim was checked by computer. For $n\ge8$ we use the characterization of \cite{LM} (\cite[Thm.~4.3]{Mor}): an $n$-feasible sequence with four parts is $n$-realizable if and only if it contains none of $(1,1)$, $(2,2)$, $(3,3,1)$, $(3,3,2)$, $(3,3,3)$, $(4,4,1)$, $(4,4,3)$, $(4,4,4)$ as a subsequence. Every pattern has a repeated entry at most $4$, and $a_1\ge T_n/4\ge9$, so a non-realizable $a$ has at most three parts below $5$, among which a pattern occurs. One tile change removes it in every case: for $a=(a_1,a_2,1,1)$ take $b=(a_1-1,a_2,2,1)$ if $a_2\ge3$, and $b=(a_1,2,1,0)$, $(a_1,3,1,0)$ if $a_2=1,2$; for $a=(a_1,a_2,2,2)$ take $(a_1,a_2,3,1)$ if $a_2\ge5$ and $(a_1,3,2,1)$, $(a_1,4,2,1)$, $(a_1,4,3,1)$ if $a_2=2,3,4$; for $(a_1,2,2,1)$ take $(a_1-1,3,2,1)$; and replace the triples $(3,3,1)$, $(3,3,2)$, $(3,3,3)$, $(4,4,1)$, $(4,4,3)$, $(4,4,4)$ by $(4,2,1)$, $(4,3,1)$, $(4,3,2)$, $(4,3,2)$, $(5,4,2)$, $(5,4,3)$ respectively. In each case the parts of $b$ below $5$ are pairwise distinct, so $b$ contains no pattern and is realizable by the characterization when it has four positive parts; the two targets with three positive parts, $(a_1,2,1)$ and $(a_1,3,1)$, are realized by the singletons and the rest of $\intv n$.
+\end{proof}
+
+The bound in (ii) is crude. Exhaustive computation gives $\max_ad_n(a)=1,1,3,3,6,6$ for $k=3,\dots,8$, the same for every $n$ with $k\le n$ in the range computed ($n\le10$ for $k\le6$, $n\le9$ for $k=7,8$), with extremal sequences such as $(T_n-18,3,3,3,3,3,3)$ and $(T_n-24,4,4,4,4,4,4)$ for $k=7$ and $(T_n-14,2,2,2,2,2,2,1)$, $(T_n-15,2,2,2,2,2,2,2)$ for $k=8$. The values are the triangular numbers $T_j$ with $j=\lfloor(k-1)/2\rfloor$, and we conjecture that $f(k)=T_{\lfloor(k-1)/2\rfloor}$ for all $k\ge3$, the cost being that of destroying $k-1$ copies of a small value. Note also that the proof of (i) shows exactly where the two metrics part ways for $k=4$: only $(T_n-3,1,1,1)$ and $(T_n-4,2,1,1)$ need a vanishing color, in agreement with the computation.
+
+For large $n$ the distance is a function of the forbidden subsequences alone. Llad\'o and Moragas \cite{LM12} show that for $n\ge(4k)^3$ an $n$-feasible sequence of length $k$ is $n$-realizable if and only if it contains no forbidden subsequence with entries smaller than $n$; hence, in that range, $d_n(a)$ is the least number of tile changes that destroy all forbidden subsequences of $a$ while keeping the result feasible. In this sense $d_n$ is a quantitative version of ``contains a forbidden subsequence''.
+
+\subsection{Distinct parts}
+
+A feasible sequence with pairwise distinct parts contains no forbidden subsequence (each part can be a singleton block), so for $n\ge(4k)^3$ it is realizable and has distance $0$; the companion note~\cite{PelO} shows that for $k\le4$ every such sequence is realizable for every $n$. It is tempting to conjecture that distinct parts always keep the distance small, say $d_n(a)\le1$. This is true on the known infinite families of non-realizable distinct sequences, but false in general, and in fact distinct parts do not bound the distance at all.
+
+\begin{theorem}\label{thm:En}
+For $n\ge7$ let $u>v$ be the integers with $u+v=3n-3$ and $u-v\in\{1,2\}$, that is $(u,v)=\bigl(\tfrac{3n-2}2,\tfrac{3n-4}2\bigr)$ for $n$ even and $\bigl(\tfrac{3n-1}2,\tfrac{3n-5}2\bigr)$ for $n$ odd, and let
+\[
+E_n=(u,\ v,\ n-3,\ n-4,\ \dots,\ 2,\ 1),
+\]
+an $n$-feasible sequence with $n-1$ pairwise distinct parts. Then $E_n$ is not $n$-realizable and
+\[
+d_n(E_n)=\Bigl\lfloor\frac{n-4}{2}\Bigr\rfloor .
+\]
+\end{theorem}
+
+\begin{proof}
+Feasibility: $T_{n-3}+3n-3=T_n$. The parts $1,2,\dots,n-3$ force, in this order, the singleton blocks $\{1\},\dots,\{n-3\}$, so a realization would split $\{n-2,n-1,n\}$ into two blocks with sums $u$ and $v$; the possible sums are $n-2,n-1,n,2n-3,2n-2,2n-1$, none of which equals $u$ for $n\ge7$. So $E_n$ is not realizable.
+
+For sequences $c$ padded with zeros to a common length put $N_c(x)=\#\{i:c_i\ge x\}$ for $x\ge1$. If $a$ and $b$ are non-increasing with the same sum then
+\begin{equation}\label{eq:excess}
+\tfrac12\sum_i|a_i-b_i|=\sum_i(b_i-a_i)^+=\sum_{x\ge1}\bigl(N_b(x)-N_a(x)\bigr)^+ ,
+\end{equation}
+the first equality because $\sum_i(a_i-b_i)=0$, the second because $|a_i-b_i|=\sum_x\bigl|[a_i\ge x]-[b_i\ge x]\bigr|$ and, both sequences being sorted, $\{i:a_i\ge x\}$ and $\{i:b_i\ge x\}$ are initial segments, so that $\sum_i\bigl|[a_i\ge x]-[b_i\ge x]\bigr|=|N_a(x)-N_b(x)|$, and $\sum_xN_a(x)=\sum_xN_b(x)$.
+
+\emph{Lower bound.} Let $a=E_n$ and let $b$ be the sorted block-sum sequence of a partition of $\intv n$. If two of the elements $n-2,n-1,n$ lie in one block then $b_1\ge2n-3$, and by \eqref{eq:excess} $d\ge(b_1-u)^+\ge2n-3-u=\lfloor(n-4)/2\rfloor$. Otherwise these three elements lie in three distinct blocks, each of sum at least $n-2$, so $N_b(x)\ge3$ for all $x\le n-2$, while $N_a(x)=2$ for $n-2\le x\le v$; by \eqref{eq:excess}, $d\ge\sum_{x=n-2}^{v}1=v-n+3\ge\lfloor(n-4)/2\rfloor$.
+
+\emph{Upper bound.} For $n=7$ we have $E_7=(10,8,4,3,2,1)$, and the sequence $(10,7,5,3,2,1)$, realized by the blocks $\{4,6\}$, $\{7\}$, $\{5\}$, $\{3\}$, $\{2\}$, $\{1\}$, is at distance $1$. For $n\ge8$ put $x=u-n+2$; then $2\le x\le n-3$ (the upper inequality is $u\le2n-5$, which holds for even $n\ge8$ and odd $n\ge9$). Take the blocks $\{n-2,x\}$, $\{n\}$, $\{n-1\}$ and the singletons $\{y\}$, $y\in\intv{n-3}\setminus\{x\}$. Their sums, sorted, are
+\[
+b=(u,\ n,\ n-1,\ n-3,\ n-4,\ \dots,\ x+1,\ x-1,\ \dots,\ 1),
+\]
+and comparing with $a=(u,v,n-3,n-4,\dots,x+1,x,x-1,\dots,1)$ position by position gives differences $0$, $v-n$, $2$, then $1$ in each of the $n-x-3$ positions holding $n-3,\dots,x+1$ in $b$, and $0$ afterwards. Hence $\sum_i|a_i-b_i|=v-n+2+(n-x-3)=v-u+n-3=n-3-(u-v)$, that is $n-4$ for even and $n-5$ for odd $n$, and $d_n(E_n)\le\lfloor(n-4)/2\rfloor$.
+\end{proof}
+
+The proof shows that a realizable target either separates the three largest elements, which costs about $n/2$ tiles through the two towers, or merges two of them, which costs the excess of $2n-3$ over $u$; the construction takes the second route and repairs the small parts by freeing one mid-sized element. Table~\ref{tab:dist2} shows how the phenomenon appears in exhaustive data: for $k$ distinct parts the maximal distance exceeds $1$ only when $k$ is close to $n$, and $E_n$ (with $k=n-1$) is the extremal sequence in its column for $8\le n\le13$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c|cccccccc}
+$k\backslash n$ & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13\\\hline
+5 & 1 (1) & 1 (4) & 1 (1) & 0 & 0 & 0 & 0 & 0\\
+6 & 0 & 1 (2) & 1 (14) & 1 (20) & 1 (4) & 0 & 0 & 0\\
+7 & -- & 0 & 2 (5) & 2 (44) & 2 (92) & 1 (63) & 1 (9) & 0\\
+8 & -- & -- & 0 & 2 (9) & 2 (103) & 2 (375) & 2 (398) & 2 (153)\\
+9 & -- & -- & -- & 0 & 3 (16) & 3 (229) & 3 (1078) & 3 (2020)
+\end{tabular}
+\caption{$\max d_n(a)$ over the $n$-feasible sequences with $k$ pairwise distinct parts; in parentheses, the number of such sequences that are not $n$-realizable ($0$: all of them are realizable). In every instance of this table $d'_n=d_n$.}
+\label{tab:dist2}
+\end{table}
+
+Three further observations from the data.
+\begin{itemize}
+\item The families of distinct non-realizable sequences studied in the companion paper~\cite{Pel} behave as the naive conjecture predicts: $D_n=(n+2,n+1,n-2,n-3,\dots,5,3,2,1)$ has $d_n(D_n)=1$ for all $6\le n\le18$, and the odd-tower sequences $O_n=\bigl(\tfrac{n^2-2n-4}{4},\,n+1,\,n-1,\,n-3,\dots,3,1\bigr)$ have $d_n(O_n)=1$ for all even $8\le n\le18$. In both families the number of parts is about $n$, so the threshold in Table~\ref{tab:dist2} is not simply a function of $n-k$: $E_n$ has $n-k=1$ and unbounded distance.
+\item The distance is independent of the \emph{order} of the companion paper~\cite{Pel}, the depth at which a greedy assignment tree search first refutes the instance. The sequences $E_n$ have order $2$ for all $7\le n\le15$ while $d_n(E_n)\to\infty$, and conversely $(39,12,5,4,3,2,1)$ at $n=11$ has order $5$ and distance $1$. Neither of $d_n\le\operatorname{ord}-1$, $d_n\le\operatorname{ord}$ holds, nor any bound in the other direction.
+\item For sequences with distinct parts the two metrics agreed in every instance computed (Table~\ref{tab:dist2} and the two families above), although the nearest target often uses a vanishing color. We do not know whether this is a theorem.
+\end{itemize}
+
+\subsection{Two attributes}
+
+For one attribute and two colors every feasible sequence is realizable (Lemma~\ref{lem:subsetsums}), and for any fixed number of colors the distance is bounded independently of $n$ (Proposition~\ref{prop:fk}). Two attributes behave differently already in the smallest case.
+
+\begin{proposition}\label{prop:dist2x2}
+Let $k=m=2$. For $1\le t\le T_n-1$ the feasible matrix $A_t=\begin{pmatrix}t&0\\0&T_n-t\end{pmatrix}$ satisfies $d_n(A_t)\ge\min(t,T_n-t)/n$. In particular
+\[
+\max_A d_n(A)\ \ge\ \frac{T_n-1}{2n}\ >\ \frac{n-1}{4}
+\]
+over feasible $2\times2$ matrices, so the distance is unbounded in $n$ even for two colors and two figures.
+\end{proposition}
+
+\begin{proof}
+Let $B$ be $n$-realizable and write $2d=\|A_t-B\|_1=|t-b_{11}|+b_{12}+b_{21}+|T_n-t-b_{22}|$. If $B$ has a zero row, say $B=\begin{pmatrix}b_{11}&b_{12}\\0&0\end{pmatrix}$ with $b_{11}+b_{12}=T_n$, then $|t-b_{11}|+b_{12}\ge T_n-t$ in both cases $b_{11}\le t$ and $b_{11}>t$, so $d\ge T_n-t$; the other zero-row and zero-column cases give $d\ge t$ or $d\ge T_n-t$ in the same way. Otherwise $B$ is realized by partitions $(R_1,R_2)$, $(C_1,C_2)$ with nonempty classes. Since $b_{11}+b_{12}+b_{21}+b_{22}=T_n$ we have $(t-b_{11})+(T_n-t-b_{22})=b_{12}+b_{21}$, hence $|t-b_{11}|+|T_n-t-b_{22}|\ge b_{12}+b_{21}$ and $d\ge b_{12}+b_{21}$. Suppose $1\in C_1$ and let $r=|R_2|$. Column $1$ meets every row, so $b_{21}\ge r$; and $1\notin C_2$, so $b_{22}=\sum_{i\in R_2}|C_2\cap\intv i|\le\sum_{i\in R_2}(i-1)\le r(n-1)$. Therefore $d\ge r$ and $2d\ge b_{21}+(T_n-t-b_{22})\ge T_n-t-r(n-2)$, and the larger of the two bounds is at least $(T_n-t)/n$ for every $r\ge1$. If $1\in C_2$ the same argument with the roles of the two colors exchanged gives $d\ge t/n$. Taking $t=\lfloor T_n/2\rfloor$ yields the displayed bound.
+\end{proof}
+
+Exhaustive computation over all feasible $2\times2$ matrices (Table~\ref{tab:counts}) gives $\max_Ad_n(A)=1,2,3,5,7,9,11$ for $n=2,\dots,8$, that is $2n-5$ for $4\le n\le8$, always attained by matrices $A_t$ with decomposing support ($t=15,16$ at $n=8$); the distribution is spread out, e.g.\ for $n=8$ the $8995$ feasible matrices split as $4313,1372,966,732,502,358,274,200,134,84,46,14$ over the distances $0,1,\dots,11$. Within a marginal class $(s,u)$ for which realizable matrices exist, the distance never exceeded twice the distance from $t$ to the interval $[t_{\min},t_{\max}]$ of Conjecture~\ref{conj:interval}, the cost of moving the corner entry at fixed marginals; the far instances $A_t$ are those whose marginals admit no realizable matrix at all. Finally, Proposition~\ref{prop:defect} suggests the obvious heuristic for the video game, greedy reduction of the defect; we leave its analysis aside.
+
+\section{Two colors and two figures: an interval conjecture}
+
+Let $k=m=2$. A feasible matrix $A=\begin{pmatrix}t & s-t\\ u-t & T_n-s-u+t\end{pmatrix}$ is determined by three integers: the marginals $s=a_{11}+a_{12}$ and $u=a_{11}+a_{21}$, and the corner entry $t=a_{11}$. Here $1\le s,u\le T_n-1$ and $\max(0,\,s+u-T_n)\le t\le\min(s,u)$, with the extra requirement from Proposition~\ref{prop:support}(iii) that at most one entry vanishes.
+
+For two parts the marginal conditions of Proposition~\ref{prop:marginals} are automatically satisfied:
+
+\begin{lemma}\label{lem:subsetsums}
+Every integer $s$ with $0\le s\le T_n$ is the sum of a subset of $\intv n$. Hence for $1\le s\le T_n-1$ the sequence $(s,\,T_n-s)$ is $n$-realizable.
+\end{lemma}
+
+\begin{proof}
+Greedily take $n,n-1,\dots$ while the remaining target is at least the next element; the leftover target is then some value in $\{0,1,\dots\}$ smaller than the next unused element, hence equal to some unused element or zero.
+\end{proof}
+
+Thus for $k=m=2$ the entire content of Problem~\ref{prob:main} lies in the corner entry: which values $t$ are achievable for given marginals $(s,u)$? Define, over all pairs $S,U\subseteq\intv n$ with $\emptyset\ne S,U\ne\intv n$, $\sigma(S)=s$ and $\sigma(\{n+1-j:j\in U\})=u$,
+\[
+t_{\min}(n;s,u)=\min_{S,U}\ \#\{(i,j)\in S_n:\ i\in S,\ j\in U\},
+\qquad
+t_{\max}(n;s,u)=\max_{S,U}\ \#\{(i,j)\in S_n:\ i\in S,\ j\in U\} .
+\]
+
+\begin{conjecture}[Interval conjecture]\label{conj:interval}
+For $k=m=2$, the matrix with data $(s,u,t)$ is $n$-realizable if and only if
+\[
+t_{\min}(n;s,u)\ \le\ t\ \le\ t_{\max}(n;s,u).
+\]
+Equivalently: for fixed marginals, the set of achievable corner entries is an interval of integers.
+\end{conjecture}
+
+We verified Conjecture~\ref{conj:interval} by exhaustive computation for all $n\le10$ (for $n=10$ this covers $2916$ marginal classes, with no gap in any of them). Counts for small $n$:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c|ccccccc}
+$n$ & 2 & 3 & 4 & 5 & 6 & 7 & 8\\\hline
+feasible matrices & 8 & 60 & 246 & 756 & 1940 & 4383 & 8995\\
+realizable matrices & 4 & 30 & 122 & 368 & 924 & 2103 & 4313
+\end{tabular}
+\caption{The case $k=m=2$: realizable matrices are a thin, structured subset of the feasible ones (feasible counted with no zero row or column).}
+\label{tab:counts}
+\end{table}
+
+Conjecture~\ref{conj:interval} would reduce the classification for $k=m=2$ to determining the two extremal functions $t_{\min}$ and $t_{\max}$, an optimization over pairs of subsets with prescribed (plain, resp.\ reflected) sums --- a concrete and, we believe, tractable extremal problem.
+
+\section{Problems}
+
+\begin{problem}\label{prob:2x2}
+Prove Conjecture~\ref{conj:interval} and determine $t_{\min}(n;s,u)$ and $t_{\max}(n;s,u)$ in closed form, completing the classification for $k=m=2$.
+\end{problem}
+
+\begin{problem}\label{prob:convexity}
+Does the interval phenomenon persist for general $k,m$? Precisely: for a fixed pair of realizable marginal sequences, is the set of realizable matrices with those marginals the set of integer points of a ``connected'' family --- e.g.\ closed under moves $a_{cf}{+}1$, $a_{cf'}{-}1$, $a_{c'f}{-}1$, $a_{c'f'}{+}1$ whenever the result is realizable-shaped? A positive answer would reduce Problem~\ref{prob:main} to describing the extremal matrices.
+\end{problem}
+
+\begin{problem}\label{prob:sufficient}
+Find sufficient conditions in the spirit of \cite{CFWZ}: for instance, is every feasible matrix with full support and all entries sufficiently large (in terms of $n$, $k$, $m$) realizable, provided its marginals are realizable?
+\end{problem}
+
+\begin{problem}\label{prob:threshold}
+The companion note~\cite{PelO} asks for the largest $k$ such that every feasible sequence with \emph{distinct} parts is realizable (answer: $4$). Formulate and solve the two-dimensional analogue. Example~\ref{ex:diag} shows the naive statement fails immediately, so the right question restricts to matrices already satisfying the support conditions of Proposition~\ref{prop:support}; what is the correct analogue of ``distinct parts'', and what is the threshold?
+\end{problem}
+
+\begin{problem}\label{prob:distance}
+Determine $f(k)=\sup_n\max_ad_n(a)$ for $k\ge5$; is $f(k)=T_{\lfloor(k-1)/2\rfloor}$? For sequences with pairwise distinct parts, determine the least $g(k)$ such that $d_n(a)\le1$ for all $n\ge g(k)$ (Table~\ref{tab:dist2} gives $g(7)=11$ if the value $1$ persists, and $g(8)>13$; the characterization of \cite{LM12} gives $g(k)\le(4k)^3$), and decide whether $d'_n=d_n$ for all sequences with distinct parts.
+\end{problem}
+
+\begin{problem}\label{prob:distance2x2}
+For $k=m=2$, is $\max_Ad_n(A)=2n-5$ for all $n\ge4$, and is the maximum always attained by the matrices $A_t$ of Proposition~\ref{prop:dist2x2}? More generally, describe the feasible matrices farthest from the realizable ones.
+\end{problem}
+
+\begin{problem}\label{prob:complexity}
+Determine the computational complexity of deciding $n$-realizability of a matrix when $k$ and $m$ are part of the input.
+\end{problem}
+
+\begin{problem}\label{prob:detach}
+Find conditions on a bipartite multigraph with $T_n$ edges that ensure a simple detachment with degree sequence $1,2,\dots,n$ in both classes (Proposition~\ref{prop:amalg}(iii)), in the spirit of the fair detachment theorems of \cite{NW,BR} but with prescribed, pairwise distinct piece degrees. Equivalently, characterize the bipartite multigraphs that admit two orthogonal ascending star decompositions with intersection matrix $L$ (Proposition~\ref{prop:orth}). Formulate the common generalization of this problem and of the star-forest ASD of \cite{AL}, and determine whether the degree-sequence condition of \cite{AL} has a two-sided analogue.
+\end{problem}
+
+\begin{remark}[Higher dimensions]
+The game suggests $d$-attribute versions: tiles with $d$ attributes placed in a $d$-dimensional board, attribute $t$ constant along each hyperplane slice in direction $t$, instances encoded by $d$-tensors and placements by $d$-tuples of partitions of $\intv n$. Two natural boards generalize the staircase, with $\binom{n+d-1}{d}$ cells each: the \emph{chain region} $\{i_d\le\dots\le i_1\}$, which keeps the reversal duality of Proposition~\ref{prop:duality}, and the \emph{corner simplex} $\{i_1+\dots+i_d\le n+d-1\}$, which is fully symmetric in the attributes. For $d=2$ they coincide up to reflection; for $d\ge3$ they define different problems. We defer the choice, and the study, to future work.
+\end{remark}
+
+\begin{thebibliography}{99}
+\bibitem{ABCEO} Y.~Alavi, A.~J.~Boals, G.~Chartrand, P.~Erd\H{o}s and O.~R.~Oellermann, \emph{The ascending subgraph decomposition problem}, Congr. Numer. \textbf{58} (1987), 7--14.
+\bibitem{AL} J.~M.~Aroca and A.~Llad\'o, \emph{On star forest ascending subgraph decomposition}, Electron. J. Combin. \textbf{25}(1) (2018), \#P1.67.
+\bibitem{BR} M.~A.~Bahmanian and C.~A.~Rodger, \emph{What are graph amalgamations?}, in: Recent results in designs and graphs: a tribute to Lucia Gionfriddo, Quad. Mat. \textbf{28}, Aracne, Rome, 2012, pp.~63--82. arXiv:1710.03844.
+\bibitem{CFWZ} F.-L.~Chen, H.-L.~Fu, Y.~Wang and J.~Zhou, \emph{Partition of a set of integers into subsets with prescribed sums}, Taiwanese J. Math. \textbf{9} (2005), 629--638.
+\bibitem{GMR} H.-D.~O.~F.~Gronau, R.~C.~Mullin and A.~Rosa, \emph{Orthogonal double covers of complete graphs by trees}, Graphs Combin. \textbf{13} (1997), 251--262.
+\bibitem{Hil} A.~J.~W.~Hilton, \emph{Hamiltonian decompositions of complete graphs}, J. Combin. Theory Ser. B \textbf{36} (1984), 125--134.
+\bibitem{KLPS} K.~Katsamaktsis, S.~Letzter, A.~Pokrovskiy and B.~Sudakov, \emph{Ascending subgraph decomposition}, J. Combin. Theory Ser. B \textbf{173} (2025), 14--44.
+\bibitem{LM} A.~Llad\'o and J.~Moragas, \emph{On the sumset partition problem}, Electron. Notes Discrete Math. \textbf{34} (2009), 15--19.
+\bibitem{LM12} A.~Llad\'o and J.~Moragas, \emph{On the modular sumset partition problem}, European J. Combin. \textbf{33} (2012), 427--434.
+\bibitem{MZZ} K.~Ma, H.~Zhou and J.~Zhou, \emph{On the ascending star subgraph decomposition of star forests}, Combinatorica \textbf{14} (1994), 307--320.
+\bibitem{Mor} J.~Moragas, \emph{Graph labelings and decompositions by partitioning sets of integers}, Ph.D. thesis, Universitat Polit\`ecnica de Catalunya, Barcelona, 2010.
+\bibitem{NW} C.~St.~J.~A.~Nash-Williams, \emph{Amalgamations of almost regular edge-colourings of simple graphs}, J. Combin. Theory Ser. B \textbf{43} (1987), 322--342.
+\bibitem{Pel} A.~Pelayo, \emph{Forbidden sequences in the sumset partition problem: heredity, minimal obstructions, and the order hierarchy}, preprint, 2026. \url{https://github.com/AngelMisaelPelayo/sumset-partition-forbidden-sequences}.
+\bibitem{PelO} A.~Pelayo, \emph{Feasible and realizable sequences}, note, 2026; file \texttt{notes/feasible\_realizable.tex} of \url{https://github.com/AngelMisaelPelayo/staircase-game-sumset-partition}.
+\end{thebibliography}
+
+\end{document}
