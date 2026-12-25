@@ -27,7 +27,7 @@
 
 \title{A Staircase Tiling Game and a Two-Dimensional\\ Sumset Partition Problem}
 \author{Angel Pelayo\thanks{Email: \texttt{angel.pelayo@umich.mx}. The video game is playable at
-\url{https://app.tecnoenfoque.com/}. The source of this note, the scripts behind every computational claim
+\url{https://app.tecnoenfoque.com/braintiles/}. The source of this note, the scripts behind every computational claim
 and the catalog of non-realizable instances are at
 \url{https://github.com/AngelMisaelPelayo/staircase-game-sumset-partition}.}}
 \date{}
@@ -51,7 +51,7 @@ In the basic game the player is given $T_n$ tiles, each colored with one of $k$ 
 \begin{itemize}
 \item[(R)] any two tiles in the same row have the same color.
 \end{itemize}
-Since the placement of tiles is unrestricted, an instance of the game is completely described by its color counts: a sequence $a_1,\dots,a_k$ of positive integers with $a_1+\dots+a_k=T_n$. We call such a sequence \emph{feasible} (repeated values are allowed), and we call it \emph{$n$-realizable} if $\intv n=\{1,\dots,n\}$ can be partitioned into sets $X_1,\dots,X_k$ with $\sigma(X_c)=a_c$ for all $c$, where $\sigma$ denotes the sum of the elements. Figure~\ref{fig:basic} shows an instance for $n=6$ before and after it is solved. The game is implemented as a video game, playable online at \url{https://app.tecnoenfoque.com/}; the boards in Figures~\ref{fig:basic}, \ref{fig:twoattr} and~\ref{fig:almost} are screenshots of it.
+Since the placement of tiles is unrestricted, an instance of the game is completely described by its color counts: a sequence $a_1,\dots,a_k$ of positive integers with $a_1+\dots+a_k=T_n$. We call such a sequence \emph{feasible} (repeated values are allowed), and we call it \emph{$n$-realizable} if $\intv n=\{1,\dots,n\}$ can be partitioned into sets $X_1,\dots,X_k$ with $\sigma(X_c)=a_c$ for all $c$, where $\sigma$ denotes the sum of the elements. Figure~\ref{fig:basic} shows an instance for $n=6$ before and after it is solved. The game is implemented as a video game, playable online at \url{https://app.tecnoenfoque.com/braintiles/}; the boards in Figures~\ref{fig:basic}, \ref{fig:twoattr} and~\ref{fig:almost} are screenshots of it.
 
 \begin{proposition}\label{prop:1d}
 An instance $(a_1,\dots,a_k)$ of the basic game is winnable if and only if the sequence is $n$-realizable.

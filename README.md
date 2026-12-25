@@ -5,7 +5,7 @@ Source, code and data accompanying the note
 > **A staircase tiling game and a two-dimensional sumset partition problem**
 > Angel Pelayo, 2026. \[arXiv link forthcoming\]
 
-The game is playable online at <https://app.tecnoenfoque.com/>.
+The game is playable online at <https://app.tecnoenfoque.com/braintiles/>.
 
 Tiles are placed on the staircase `S_n = {(i,j) : 1 ≤ j ≤ i ≤ n}` so that every
 row is monochromatic. Since row `i` has `i` cells, a level with color counts
